@@ -1,0 +1,54 @@
+version: "3.8"
+
+services:
+
+  web:
+    image: webapp:latest
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db-${ENV}
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ${DB_NAME}
+    depends_on:
+      - db-${ENV}
+
+  db-dev:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: devdb
+      MYSQL_USER: dev_user
+      MYSQL_PASSWORD: ${DB_PASS}
+      MYSQL_ROOT_PASSWORD: root123
+    volumes:
+      - devdb:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  db-qa:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: qadb
+      MYSQL_USER: qa_user
+      MYSQL_PASSWORD: ${DB_PASS}
+      MYSQL_ROOT_PASSWORD: root123
+    volumes:
+      - qadb:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  db-prod:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: proddb
+      MYSQL_USER: prod_user
+      MYSQL_PASSWORD: ${DB_PASS}
+      MYSQL_ROOT_PASSWORD: root123
+    volumes:
+      - proddb:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  devdb:
+  qadb:
+  proddb:
+
